@@ -1,0 +1,804 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Core Primitives
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isEmailVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOrgMember(orgId) {
+      return isEmailVerified() &&
+        exists(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid));
+    }
+
+    function getOrgRole(orgId) {
+      return get(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)).data.role;
+    }
+
+    function canWriteMarketing(orgId) {
+      return isOrgMember(orgId) &&
+        getOrgRole(orgId) in ['owner', 'admin', 'marketing_manager', 'marketing_specialist'];
+    }
+
+    function canManageOrg(orgId) {
+      return isOrgMember(orgId) &&
+        getOrgRole(orgId) in ['owner', 'admin'];
+    }
+
+    function isValidRole(role) {
+      return role in ['owner', 'admin', 'marketing_manager', 'marketing_specialist', 'analyst', 'read_only'];
+    }
+
+    function isValidPlanTier(tier) {
+      return tier in ['free', 'starter', 'professional', 'enterprise'];
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'activeOrgId', 'createdAt', 'updatedAt']) &&
+        data.uid == request.auth.uid &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        (!('activeOrgId' in data) || (data.activeOrgId is string && data.activeOrgId.size() <= 128)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserMembership(data, orgId) {
+      return data.keys().hasAll(['orgId', 'orgName', 'orgSlug', 'role', 'planTier', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'orgName', 'orgSlug', 'role', 'planTier', 'createdAt', 'updatedAt']) &&
+        data.orgId == orgId &&
+        data.orgName is string && data.orgName.size() >= 1 && data.orgName.size() <= 120 &&
+        data.orgSlug is string && data.orgSlug.size() >= 1 && data.orgSlug.size() <= 80 &&
+        isValidRole(data.role) &&
+        isValidPlanTier(data.planTier) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrganization(data) {
+      return data.keys().hasAll(['name', 'slug', 'ownerId', 'planTier', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'name', 'slug', 'ownerId', 'planTier', 'senderName', 'senderEmail',
+          'sendingDomain', 'domainVerified', 'dataRetentionDays', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80 &&
+        data.slug.matches('^[a-z0-9\\-]+$') &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        isValidPlanTier(data.planTier) &&
+        (!('senderName' in data) || (data.senderName is string && data.senderName.size() <= 120)) &&
+        (!('senderEmail' in data) || (data.senderEmail is string && data.senderEmail.size() <= 254)) &&
+        (!('sendingDomain' in data) || (data.sendingDomain is string && data.sendingDomain.size() <= 120)) &&
+        (!('domainVerified' in data) || data.domainVerified is bool) &&
+        (!('dataRetentionDays' in data) || (data.dataRetentionDays is number && data.dataRetentionDays >= 30 && data.dataRetentionDays <= 3650)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrgMember(data, memberUid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'invitationId', 'createdAt', 'updatedAt']) &&
+        data.uid == memberUid &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        isValidRole(data.role) &&
+        (!('invitationId' in data) || (data.invitationId is string && data.invitationId.size() <= 128)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInvitation(data, orgId) {
+      return data.keys().hasAll(['orgId', 'email', 'role', 'status', 'invitedBy', 'expiresAt', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'email', 'role', 'status', 'invitedBy', 'expiresAt', 'createdAt', 'updatedAt']) &&
+        data.orgId == orgId &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.role in ['admin', 'marketing_manager', 'marketing_specialist', 'analyst', 'read_only'] &&
+        data.status in ['pending', 'accepted', 'revoked'] &&
+        data.invitedBy is string && data.invitedBy.size() <= 128 &&
+        data.expiresAt is timestamp &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCompany(data, orgId) {
+      return data.keys().hasAll(['orgId', 'name', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'name', 'domain', 'industry', 'country', 'city', 'size', 'ownerUid', 'createdAt', 'updatedAt']) &&
+        data.orgId == orgId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+        (!('domain' in data) || (data.domain is string && data.domain.size() <= 160)) &&
+        (!('industry' in data) || (data.industry is string && data.industry.size() <= 80)) &&
+        (!('country' in data) || (data.country is string && data.country.size() <= 80)) &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 80)) &&
+        (!('size' in data) || (data.size is string && data.size.size() <= 40)) &&
+        (!('ownerUid' in data) || (data.ownerUid is string && data.ownerUid.size() <= 128)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidContact(data, orgId) {
+      return data.keys().hasAll(['orgId', 'firstName', 'lastName', 'email', 'lifecycleStage', 'leadStatus', 'consentStatus', 'leadScore', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'orgId', 'firstName', 'lastName', 'email', 'phone', 'companyId', 'companyName',
+          'jobTitle', 'country', 'city', 'lifecycleStage', 'leadStatus', 'source', 'ownerUid',
+          'tags', 'customProperties', 'consentStatus', 'consentSource', 'leadScore',
+          'qualificationStatus', 'notes', 'lastActivityAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.orgId == orgId &&
+        data.firstName is string && data.firstName.size() <= 100 &&
+        data.lastName is string && data.lastName.size() <= 100 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
+        (!('companyId' in data) || (data.companyId is string && data.companyId.size() <= 128)) &&
+        (!('companyName' in data) || (data.companyName is string && data.companyName.size() <= 160)) &&
+        (!('jobTitle' in data) || (data.jobTitle is string && data.jobTitle.size() <= 120)) &&
+        (!('country' in data) || (data.country is string && data.country.size() <= 80)) &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 80)) &&
+        data.lifecycleStage in ['subscriber', 'lead', 'mql', 'sql', 'opportunity', 'customer'] &&
+        data.leadStatus in ['new', 'open', 'in_progress', 'qualified', 'unqualified'] &&
+        (!('source' in data) || (data.source is string && data.source.size() <= 80)) &&
+        (!('ownerUid' in data) || (data.ownerUid is string && data.ownerUid.size() <= 128)) &&
+        (!('tags' in data) || (data.tags is list && data.tags.size() <= 20 && (data.tags.size() == 0 || data.tags[0] is string))) &&
+        (!('customProperties' in data) || data.customProperties is map) &&
+        data.consentStatus in ['subscribed', 'unsubscribed', 'pending'] &&
+        (!('consentSource' in data) || (data.consentSource is string && data.consentSource.size() <= 120)) &&
+        data.leadScore is number && data.leadScore >= -1000 && data.leadScore <= 10000 &&
+        (!('qualificationStatus' in data) || data.qualificationStatus in ['cold', 'warm', 'hot', 'qualified']) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 4000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPropertyDef(data, orgId) {
+      return data.keys().hasAll(['orgId', 'key', 'label', 'fieldType', 'required', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'key', 'label', 'fieldType', 'options', 'required', 'createdAt', 'updatedAt']) &&
+        data.orgId == orgId &&
+        data.key is string && data.key.size() >= 1 && data.key.size() <= 64 && data.key.matches('^[a-zA-Z0-9_]+$') &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+        data.fieldType in ['text', 'number', 'date', 'select', 'boolean'] &&
+        (!('options' in data) || (data.options is list && data.options.size() <= 30)) &&
+        data.required is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSegment(data, orgId) {
+      return data.keys().hasAll(['orgId', 'name', 'type', 'operator', 'conditions', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'name', 'description', 'type', 'operator', 'conditions', 'staticContactIds', 'contactCount', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.orgId == orgId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 400)) &&
+        data.type in ['dynamic', 'static'] &&
+        data.operator in ['AND', 'OR'] &&
+        data.conditions is list && data.conditions.size() <= 25 &&
+        (!('staticContactIds' in data) || (data.staticContactIds is list && data.staticContactIds.size() <= 500)) &&
+        (!('contactCount' in data) || (data.contactCount is number && data.contactCount >= 0)) &&
+        data.createdBy is string && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEmailTemplate(data, orgId) {
+      return data.keys().hasAll(['orgId', 'name', 'subject', 'blocks', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'name', 'category', 'subject', 'previewText', 'blocks', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.orgId == orgId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        (!('category' in data) || (data.category is string && data.category.size() <= 60)) &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 200 &&
+        (!('previewText' in data) || (data.previewText is string && data.previewText.size() <= 240)) &&
+        data.blocks is list && data.blocks.size() <= 40 &&
+        data.createdBy is string && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCampaign(data, orgId) {
+      return data.keys().hasAll(['orgId', 'name', 'subject', 'senderName', 'senderEmail', 'status', 'deliveryMode', 'blocks', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'orgId', 'name', 'subject', 'previewText', 'senderName', 'senderEmail', 'replyTo',
+          'segmentId', 'segmentName', 'blocks', 'status', 'deliveryMode', 'scheduledAt',
+          'sentAt', 'stats', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.orgId == orgId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 200 &&
+        (!('previewText' in data) || (data.previewText is string && data.previewText.size() <= 240)) &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120 &&
+        data.senderEmail is string && data.senderEmail.size() >= 3 && data.senderEmail.size() <= 254 &&
+        (!('replyTo' in data) || (data.replyTo is string && data.replyTo.size() <= 254)) &&
+        (!('segmentId' in data) || (data.segmentId is string && data.segmentId.size() <= 128)) &&
+        (!('segmentName' in data) || (data.segmentName is string && data.segmentName.size() <= 120)) &&
+        data.blocks is list && data.blocks.size() <= 40 &&
+        data.status in ['draft', 'scheduled', 'queued', 'sending', 'sent', 'paused', 'cancelled', 'failed'] &&
+        data.deliveryMode in ['live', 'simulated'] &&
+        (!('scheduledAt' in data) || (data.scheduledAt is string && data.scheduledAt.size() <= 40)) &&
+        (!('sentAt' in data) || (data.sentAt is string && data.sentAt.size() <= 40)) &&
+        (!('stats' in data) || data.stats is map) &&
+        data.createdBy is string && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEmailEvent(data, orgId) {
+      return data.keys().hasAll(['orgId', 'campaignId', 'contactId', 'contactEmail', 'eventType', 'deliveryMode', 'createdAt']) &&
+        data.keys().hasOnly(['orgId', 'campaignId', 'contactId', 'contactEmail', 'eventType', 'deliveryMode', 'providerMessageId', 'reason', 'createdAt']) &&
+        data.orgId == orgId &&
+        data.campaignId is string && data.campaignId.size() <= 128 &&
+        data.contactId is string && data.contactId.size() <= 128 &&
+        data.contactEmail is string && data.contactEmail.size() <= 254 &&
+        data.eventType in ['queued', 'accepted', 'delivered', 'opened', 'clicked', 'bounced', 'complained', 'unsubscribed', 'failed', 'simulated'] &&
+        data.deliveryMode in ['live', 'simulated'] &&
+        (!('providerMessageId' in data) || (data.providerMessageId is string && data.providerMessageId.size() <= 200)) &&
+        (!('reason' in data) || (data.reason is string && data.reason.size() <= 300)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSuppression(data, orgId) {
+      return data.keys().hasAll(['orgId', 'email', 'reason', 'createdAt']) &&
+        data.keys().hasOnly(['orgId', 'email', 'reason', 'source', 'createdAt']) &&
+        data.orgId == orgId &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.reason in ['unsubscribed', 'bounced', 'complained', 'manual'] &&
+        (!('source' in data) || (data.source is string && data.source.size() <= 120)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidWorkflow(data, orgId) {
+      return data.keys().hasAll(['orgId', 'name', 'status', 'version', 'triggerType', 'nodes', 'edges', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'name', 'description', 'status', 'version', 'triggerType', 'nodes', 'edges', 'stats', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.orgId == orgId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 400)) &&
+        data.status in ['draft', 'active', 'paused'] &&
+        data.version is number && data.version >= 1 &&
+        data.triggerType is string && data.triggerType.size() <= 64 &&
+        data.nodes is list && data.nodes.size() <= 60 &&
+        data.edges is list && data.edges.size() <= 120 &&
+        (!('stats' in data) || data.stats is map) &&
+        data.createdBy is string && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAutomationJob(data, orgId) {
+      return data.keys().hasAll(['orgId', 'workflowId', 'workflowVersion', 'enrollmentId', 'contactId', 'nodeId', 'status', 'scheduledFor', 'attempts', 'maxAttempts', 'idempotencyKey', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'workflowId', 'workflowVersion', 'enrollmentId', 'contactId', 'nodeId', 'status', 'scheduledFor', 'attempts', 'maxAttempts', 'idempotencyKey', 'lastError', 'createdAt', 'updatedAt']) &&
+        data.orgId == orgId &&
+        data.workflowId is string && data.workflowId.size() <= 128 &&
+        data.workflowVersion is number &&
+        data.enrollmentId is string && data.enrollmentId.size() <= 128 &&
+        data.contactId is string && data.contactId.size() <= 128 &&
+        data.nodeId is string && data.nodeId.size() <= 128 &&
+        data.status in ['pending', 'running', 'completed', 'failed', 'delayed'] &&
+        data.scheduledFor is string && data.scheduledFor.size() <= 40 &&
+        data.attempts is number && data.attempts >= 0 &&
+        data.maxAttempts is number && data.maxAttempts >= 1 &&
+        data.idempotencyKey is string && data.idempotencyKey.size() <= 200 &&
+        (!('lastError' in data) || (data.lastError is string && data.lastError.size() <= 500)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkflowExecution(data, orgId) {
+      return data.keys().hasAll(['orgId', 'workflowId', 'enrollmentId', 'contactId', 'nodeId', 'nodeType', 'status', 'detail', 'createdAt']) &&
+        data.keys().hasOnly(['orgId', 'workflowId', 'workflowName', 'enrollmentId', 'contactId', 'contactName', 'nodeId', 'nodeType', 'nodeLabel', 'status', 'detail', 'createdAt']) &&
+        data.orgId == orgId &&
+        data.workflowId is string && data.workflowId.size() <= 128 &&
+        (!('workflowName' in data) || (data.workflowName is string && data.workflowName.size() <= 160)) &&
+        data.enrollmentId is string && data.enrollmentId.size() <= 128 &&
+        data.contactId is string && data.contactId.size() <= 128 &&
+        (!('contactName' in data) || (data.contactName is string && data.contactName.size() <= 160)) &&
+        data.nodeId is string && data.nodeId.size() <= 128 &&
+        data.nodeType is string && data.nodeType.size() <= 64 &&
+        (!('nodeLabel' in data) || (data.nodeLabel is string && data.nodeLabel.size() <= 120)) &&
+        data.status in ['completed', 'skipped', 'failed', 'delayed'] &&
+        data.detail is string && data.detail.size() <= 400 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidLeadScoringRule(data, orgId) {
+      return data.keys().hasAll(['orgId', 'name', 'category', 'field', 'operator', 'value', 'points', 'active', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'name', 'category', 'field', 'operator', 'value', 'points', 'active', 'createdAt', 'updatedAt']) &&
+        data.orgId == orgId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.category in ['attribute', 'behavior', 'decay'] &&
+        data.field is string && data.field.size() <= 80 &&
+        data.operator in ['equals', 'contains', 'greater_than', 'event_occurred'] &&
+        data.value is string && data.value.size() <= 160 &&
+        data.points is number && data.points >= -500 && data.points <= 500 &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLeadScoreHistory(data, orgId) {
+      return data.keys().hasAll(['orgId', 'contactId', 'ruleId', 'ruleName', 'previousScore', 'pointsDelta', 'newScore', 'reason', 'createdAt']) &&
+        data.keys().hasOnly(['orgId', 'contactId', 'ruleId', 'ruleName', 'previousScore', 'pointsDelta', 'newScore', 'reason', 'createdAt']) &&
+        data.orgId == orgId &&
+        data.contactId is string && data.contactId.size() <= 128 &&
+        data.ruleId is string && data.ruleId.size() <= 128 &&
+        data.ruleName is string && data.ruleName.size() <= 120 &&
+        data.previousScore is number &&
+        data.pointsDelta is number &&
+        data.newScore is number &&
+        data.reason is string && data.reason.size() <= 300 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidForm(data, orgId) {
+      return data.keys().hasAll(['orgId', 'name', 'slug', 'fields', 'submitLabel', 'successMessage', 'status', 'submissionCount', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'name', 'slug', 'description', 'fields', 'submitLabel', 'successMessage', 'status', 'submissionCount', 'createdAt', 'updatedAt']) &&
+        data.orgId == orgId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9\\-]+$') &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 400)) &&
+        data.fields is list && data.fields.size() <= 30 &&
+        data.submitLabel is string && data.submitLabel.size() >= 1 && data.submitLabel.size() <= 60 &&
+        data.successMessage is string && data.successMessage.size() >= 1 && data.successMessage.size() <= 300 &&
+        data.status in ['draft', 'published'] &&
+        data.submissionCount is number && data.submissionCount >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFormSubmission(data, orgId) {
+      return data.keys().hasAll(['orgId', 'formId', 'formName', 'email', 'data', 'consentGranted', 'createdAt']) &&
+        data.keys().hasOnly(['orgId', 'formId', 'formName', 'contactId', 'email', 'data', 'consentGranted', 'createdAt']) &&
+        data.orgId == orgId &&
+        data.formId is string && data.formId.size() <= 128 &&
+        data.formName is string && data.formName.size() <= 120 &&
+        (!('contactId' in data) || (data.contactId is string && data.contactId.size() <= 128)) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.data is map &&
+        data.consentGranted is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidLandingPage(data, orgId) {
+      return data.keys().hasAll(['orgId', 'title', 'slug', 'headline', 'status', 'views', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'title', 'slug', 'headline', 'subheadline', 'heroImageUrl', 'ctaLabel', 'formId', 'status', 'views', 'createdAt', 'updatedAt']) &&
+        data.orgId == orgId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9\\-]+$') &&
+        data.headline is string && data.headline.size() >= 1 && data.headline.size() <= 200 &&
+        (!('subheadline' in data) || (data.subheadline is string && data.subheadline.size() <= 400)) &&
+        (!('heroImageUrl' in data) || (data.heroImageUrl is string && data.heroImageUrl.size() <= 500)) &&
+        (!('ctaLabel' in data) || (data.ctaLabel is string && data.ctaLabel.size() <= 60)) &&
+        (!('formId' in data) || (data.formId is string && data.formId.size() <= 128)) &&
+        data.status in ['draft', 'published'] &&
+        data.views is number && data.views >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMediaAsset(data, orgId) {
+      return data.keys().hasAll(['orgId', 'name', 'fileType', 'sizeBytes', 'url', 'uploadedBy', 'createdAt']) &&
+        data.keys().hasOnly(['orgId', 'name', 'fileType', 'sizeBytes', 'url', 'altText', 'uploadedBy', 'createdAt']) &&
+        data.orgId == orgId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+        data.fileType is string && data.fileType.size() <= 60 &&
+        data.sizeBytes is number && data.sizeBytes >= 0 && data.sizeBytes <= 10485760 &&
+        data.url is string && data.url.size() >= 1 && data.url.size() <= 600 &&
+        (!('altText' in data) || (data.altText is string && data.altText.size() <= 200)) &&
+        data.uploadedBy is string && data.uploadedBy.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data, orgId) {
+      return data.keys().hasAll(['orgId', 'title', 'message', 'category', 'read', 'createdAt']) &&
+        data.keys().hasOnly(['orgId', 'title', 'message', 'category', 'linkView', 'read', 'createdAt']) &&
+        data.orgId == orgId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 400 &&
+        data.category in ['campaign', 'workflow', 'crm', 'security', 'system'] &&
+        (!('linkView' in data) || (data.linkView is string && data.linkView.size() <= 60)) &&
+        data.read is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidActivityLog(data, orgId) {
+      return data.keys().hasAll(['orgId', 'actorUid', 'actorEmail', 'action', 'targetType', 'summary', 'createdAt']) &&
+        data.keys().hasOnly(['orgId', 'actorUid', 'actorEmail', 'action', 'targetType', 'targetId', 'summary', 'createdAt']) &&
+        data.orgId == orgId &&
+        data.actorUid == request.auth.uid &&
+        data.actorEmail is string && data.actorEmail.size() <= 254 &&
+        data.action is string && data.action.size() <= 80 &&
+        data.targetType is string && data.targetType.size() <= 60 &&
+        (!('targetId' in data) || (data.targetId is string && data.targetId.size() <= 128)) &&
+        data.summary is string && data.summary.size() <= 300 &&
+        data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // User Profiles & Verified Organization Memberships
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'activeOrgId', 'updatedAt']);
+      allow delete: if false;
+
+      match /memberships/{orgId} {
+        allow get: if isValidId(userId) && isValidId(orgId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(orgId) && isOwner(userId) &&
+          isValidUserMembership(incoming(), orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          getAfter(/databases/$(database)/documents/organizations/$(orgId)/members/$(userId)).data.role == incoming().role;
+        allow update: if isValidId(userId) && isValidId(orgId) && isOwner(userId) &&
+          isValidUserMembership(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          get(/databases/$(database)/documents/organizations/$(orgId)/members/$(userId)).data.role == incoming().role;
+        allow delete: if isValidId(userId) && isValidId(orgId) && isOwner(userId);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Multi-Tenant Organizations
+    // -------------------------------------------------------------------------
+    match /organizations/{orgId} {
+      allow get: if isValidId(orgId) && isOrgMember(orgId);
+      allow list: if false;
+      allow create: if isValidId(orgId) && isEmailVerified() &&
+        isValidOrganization(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(orgId) && canManageOrg(orgId) &&
+        isValidOrganization(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'planTier', 'senderName', 'senderEmail',
+          'sendingDomain', 'domainVerified', 'dataRetentionDays', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /members/{memberUid} {
+        allow get: if isValidId(orgId) && isValidId(memberUid) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(memberUid) && isEmailVerified() &&
+          isValidOrgMember(incoming(), memberUid) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time && (
+            (memberUid == request.auth.uid &&
+              incoming().role == 'owner' &&
+              getAfter(/databases/$(database)/documents/organizations/$(orgId)).data.ownerId == request.auth.uid) ||
+            (memberUid == request.auth.uid &&
+              'invitationId' in incoming() &&
+              get(/databases/$(database)/documents/organizations/$(orgId)/invitations/$(incoming().invitationId)).data.email == request.auth.token.email &&
+              get(/databases/$(database)/documents/organizations/$(orgId)/invitations/$(incoming().invitationId)).data.status == 'pending' &&
+              get(/databases/$(database)/documents/organizations/$(orgId)/invitations/$(incoming().invitationId)).data.role == incoming().role) ||
+            canManageOrg(orgId)
+          );
+        allow update: if isValidId(orgId) && isValidId(memberUid) && canManageOrg(orgId) &&
+          isValidOrgMember(incoming(), memberUid) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          existing().role != 'owner' &&
+          incoming().role != 'owner' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName', 'updatedAt']);
+        allow delete: if isValidId(orgId) && isValidId(memberUid) && canManageOrg(orgId) &&
+          existing().role != 'owner';
+      }
+
+      match /invitations/{invitationId} {
+        allow get: if isValidId(orgId) && isValidId(invitationId) &&
+          (isOrgMember(orgId) || (isEmailVerified() && existing().email == request.auth.token.email));
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(invitationId) && canManageOrg(orgId) &&
+          isValidInvitation(incoming(), orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(orgId) && isValidId(invitationId) &&
+          isValidInvitation(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            (canManageOrg(orgId) && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'role', 'updatedAt'])) ||
+            (isEmailVerified() && existing().email == request.auth.token.email && existing().status == 'pending' &&
+              incoming().status == 'accepted' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          );
+        allow delete: if isValidId(orgId) && isValidId(invitationId) && canManageOrg(orgId);
+      }
+
+      match /companies/{companyId} {
+        allow get: if isValidId(orgId) && isValidId(companyId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(companyId) && canWriteMarketing(orgId) &&
+          isValidCompany(incoming(), orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(orgId) && isValidId(companyId) && canWriteMarketing(orgId) &&
+          isValidCompany(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(orgId) && isValidId(companyId) && canWriteMarketing(orgId);
+      }
+
+      match /contacts/{contactId} {
+        allow get: if isValidId(orgId) && isValidId(contactId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(contactId) && canWriteMarketing(orgId) &&
+          isValidContact(incoming(), orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(orgId) && isValidId(contactId) && canWriteMarketing(orgId) &&
+          isValidContact(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(orgId) && isValidId(contactId) && canWriteMarketing(orgId);
+      }
+
+      match /propertyDefinitions/{propId} {
+        allow get: if isValidId(orgId) && isValidId(propId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(propId) && canManageOrg(orgId) &&
+          isValidPropertyDef(incoming(), orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(orgId) && isValidId(propId) && canManageOrg(orgId) &&
+          isValidPropertyDef(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().key == existing().key &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(orgId) && isValidId(propId) && canManageOrg(orgId);
+      }
+
+      match /segments/{segmentId} {
+        allow get: if isValidId(orgId) && isValidId(segmentId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(segmentId) && canWriteMarketing(orgId) &&
+          isValidSegment(incoming(), orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(orgId) && isValidId(segmentId) && canWriteMarketing(orgId) &&
+          isValidSegment(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(orgId) && isValidId(segmentId) && canWriteMarketing(orgId);
+      }
+
+      match /emailTemplates/{templateId} {
+        allow get: if isValidId(orgId) && isValidId(templateId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(templateId) && canWriteMarketing(orgId) &&
+          isValidEmailTemplate(incoming(), orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(orgId) && isValidId(templateId) && canWriteMarketing(orgId) &&
+          isValidEmailTemplate(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(orgId) && isValidId(templateId) && canWriteMarketing(orgId);
+      }
+
+      match /campaigns/{campaignId} {
+        allow get: if isValidId(orgId) && isValidId(campaignId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(campaignId) && canWriteMarketing(orgId) &&
+          isValidCampaign(incoming(), orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(orgId) && isValidId(campaignId) && canWriteMarketing(orgId) &&
+          isValidCampaign(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (existing().status != 'sent' || incoming().status == 'sent');
+        allow delete: if isValidId(orgId) && isValidId(campaignId) && canWriteMarketing(orgId) &&
+          existing().status in ['draft', 'cancelled'];
+      }
+
+      match /emailEvents/{eventId} {
+        allow get: if isValidId(orgId) && isValidId(eventId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(eventId) && canWriteMarketing(orgId) &&
+          isValidEmailEvent(incoming(), orgId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /suppressionList/{recordId} {
+        allow get: if isValidId(orgId) && isValidId(recordId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(recordId) && canWriteMarketing(orgId) &&
+          isValidSuppression(incoming(), orgId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(orgId) && isValidId(recordId) && canManageOrg(orgId);
+      }
+
+      match /workflows/{workflowId} {
+        allow get: if isValidId(orgId) && isValidId(workflowId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(workflowId) && canWriteMarketing(orgId) &&
+          isValidWorkflow(incoming(), orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(orgId) && isValidId(workflowId) && canWriteMarketing(orgId) &&
+          isValidWorkflow(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(orgId) && isValidId(workflowId) && canWriteMarketing(orgId);
+      }
+
+      match /automationJobs/{jobId} {
+        allow get: if isValidId(orgId) && isValidId(jobId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(jobId) && canWriteMarketing(orgId) &&
+          isValidAutomationJob(incoming(), orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(orgId) && isValidId(jobId) && canWriteMarketing(orgId) &&
+          isValidAutomationJob(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().idempotencyKey == existing().idempotencyKey &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if false;
+      }
+
+      match /workflowExecutions/{executionId} {
+        allow get: if isValidId(orgId) && isValidId(executionId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(executionId) && canWriteMarketing(orgId) &&
+          isValidWorkflowExecution(incoming(), orgId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /leadScoringRules/{ruleId} {
+        allow get: if isValidId(orgId) && isValidId(ruleId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(ruleId) && canManageOrg(orgId) &&
+          isValidLeadScoringRule(incoming(), orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(orgId) && isValidId(ruleId) && canManageOrg(orgId) &&
+          isValidLeadScoringRule(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(orgId) && isValidId(ruleId) && canManageOrg(orgId);
+      }
+
+      match /leadScoreHistory/{entryId} {
+        allow get: if isValidId(orgId) && isValidId(entryId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(entryId) && canWriteMarketing(orgId) &&
+          isValidLeadScoreHistory(incoming(), orgId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /forms/{formId} {
+        allow get: if isValidId(orgId) && isValidId(formId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(formId) && canWriteMarketing(orgId) &&
+          isValidForm(incoming(), orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(orgId) && isValidId(formId) && canWriteMarketing(orgId) &&
+          isValidForm(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(orgId) && isValidId(formId) && canWriteMarketing(orgId);
+      }
+
+      match /formSubmissions/{submissionId} {
+        allow get: if isValidId(orgId) && isValidId(submissionId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(submissionId) && canWriteMarketing(orgId) &&
+          isValidFormSubmission(incoming(), orgId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /landingPages/{pageId} {
+        allow get: if isValidId(orgId) && isValidId(pageId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(pageId) && canWriteMarketing(orgId) &&
+          isValidLandingPage(incoming(), orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(orgId) && isValidId(pageId) && canWriteMarketing(orgId) &&
+          isValidLandingPage(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(orgId) && isValidId(pageId) && canWriteMarketing(orgId);
+      }
+
+      match /assets/{assetId} {
+        allow get: if isValidId(orgId) && isValidId(assetId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(assetId) && canWriteMarketing(orgId) &&
+          isValidMediaAsset(incoming(), orgId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(orgId) && isValidId(assetId) && canWriteMarketing(orgId);
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isValidId(orgId) && isValidId(notificationId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(notificationId) && canWriteMarketing(orgId) &&
+          isValidNotification(incoming(), orgId) &&
+          incoming().createdAt == request.time;
+        allow update: if isValidId(orgId) && isValidId(notificationId) && isOrgMember(orgId) &&
+          isValidNotification(incoming(), orgId) &&
+          incoming().orgId == existing().orgId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+        allow delete: if isValidId(orgId) && isValidId(notificationId) && canManageOrg(orgId);
+      }
+
+      match /activityLogs/{logId} {
+        allow get: if isValidId(orgId) && isValidId(logId) && isOrgMember(orgId);
+        allow list: if isValidId(orgId) && isOrgMember(orgId);
+        allow create: if isValidId(orgId) && isValidId(logId) && isOrgMember(orgId) &&
+          isValidActivityLog(incoming(), orgId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

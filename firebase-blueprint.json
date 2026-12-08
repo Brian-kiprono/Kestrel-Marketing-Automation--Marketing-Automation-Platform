@@ -1,0 +1,538 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile isolated to the authenticated owner.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "activeOrgId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserMembership": {
+      "title": "UserMembership",
+      "description": "Index of organizations a user belongs to, verified against organization member records.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "orgName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "orgSlug": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["owner", "admin", "marketing_manager", "marketing_specialist", "analyst", "read_only"] },
+        "planTier": { "type": "string", "enum": ["free", "starter", "professional", "enterprise"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "orgName", "orgSlug", "role", "planTier", "createdAt", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Multi-tenant organization workspace root record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "pattern": "^[a-z0-9\\-]+$", "maxLength": 80 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "planTier": { "type": "string", "enum": ["free", "starter", "professional", "enterprise"] },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderEmail": { "type": "string", "maxLength": 254 },
+        "sendingDomain": { "type": "string", "maxLength": 120 },
+        "domainVerified": { "type": "boolean" },
+        "dataRetentionDays": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "ownerId", "planTier", "createdAt", "updatedAt"]
+    },
+    "OrganizationMember": {
+      "title": "OrganizationMember",
+      "description": "Organization membership and RBAC role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "admin", "marketing_manager", "marketing_specialist", "analyst", "read_only"] },
+        "invitationId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Time-bounded organization team member invitation.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["admin", "marketing_manager", "marketing_specialist", "analyst", "read_only"] },
+        "status": { "type": "string", "enum": ["pending", "accepted", "revoked"] },
+        "invitedBy": { "type": "string", "maxLength": 128 },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "email", "role", "status", "invitedBy", "expiresAt", "createdAt", "updatedAt"]
+    },
+    "Company": {
+      "title": "Company",
+      "description": "B2B account or organization record within the CRM.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "domain": { "type": "string", "maxLength": 160 },
+        "industry": { "type": "string", "maxLength": 80 },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "size": { "type": "string", "maxLength": 40 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "createdAt", "updatedAt"]
+    },
+    "Contact": {
+      "title": "Contact",
+      "description": "CRM contact and lead profile with consent and scoring state.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "firstName": { "type": "string", "maxLength": 100 },
+        "lastName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "companyId": { "type": "string", "maxLength": 128 },
+        "companyName": { "type": "string", "maxLength": 160 },
+        "jobTitle": { "type": "string", "maxLength": 120 },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "lifecycleStage": { "type": "string", "enum": ["subscriber", "lead", "mql", "sql", "opportunity", "customer"] },
+        "leadStatus": { "type": "string", "enum": ["new", "open", "in_progress", "qualified", "unqualified"] },
+        "source": { "type": "string", "maxLength": 80 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "tags": { "type": "array" },
+        "customProperties": { "type": "object" },
+        "consentStatus": { "type": "string", "enum": ["subscribed", "unsubscribed", "pending"] },
+        "consentSource": { "type": "string", "maxLength": 120 },
+        "leadScore": { "type": "number" },
+        "qualificationStatus": { "type": "string", "enum": ["cold", "warm", "hot", "qualified"] },
+        "notes": { "type": "string", "maxLength": 4000 },
+        "lastActivityAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "firstName", "lastName", "email", "lifecycleStage", "leadStatus", "consentStatus", "leadScore", "createdAt", "updatedAt"]
+    },
+    "PropertyDefinition": {
+      "title": "PropertyDefinition",
+      "description": "Custom contact property schema defined by organization administrators.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "key": { "type": "string", "pattern": "^[a-zA-Z0-9_]+$", "maxLength": 64 },
+        "label": { "type": "string", "maxLength": 80 },
+        "fieldType": { "type": "string", "enum": ["text", "number", "date", "select", "boolean"] },
+        "options": { "type": "array" },
+        "required": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "key", "label", "fieldType", "required", "createdAt", "updatedAt"]
+    },
+    "Segment": {
+      "title": "Segment",
+      "description": "Static or dynamic audience segment with structured filter rules.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "type": { "type": "string", "enum": ["dynamic", "static"] },
+        "operator": { "type": "string", "enum": ["AND", "OR"] },
+        "conditions": { "type": "array" },
+        "staticContactIds": { "type": "array" },
+        "contactCount": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "type", "operator", "conditions", "createdBy", "createdAt", "updatedAt"]
+    },
+    "EmailTemplate": {
+      "title": "EmailTemplate",
+      "description": "Structured reusable email template.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 60 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "previewText": { "type": "string", "maxLength": 240 },
+        "blocks": { "type": "array" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "subject", "blocks", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Email marketing campaign with structured content blocks and delivery status.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "previewText": { "type": "string", "maxLength": 240 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderEmail": { "type": "string", "maxLength": 254 },
+        "replyTo": { "type": "string", "maxLength": 254 },
+        "segmentId": { "type": "string", "maxLength": 128 },
+        "segmentName": { "type": "string", "maxLength": 120 },
+        "blocks": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "scheduled", "queued", "sending", "sent", "paused", "cancelled", "failed"] },
+        "deliveryMode": { "type": "string", "enum": ["live", "simulated"] },
+        "scheduledAt": { "type": "string", "maxLength": 40 },
+        "sentAt": { "type": "string", "maxLength": 40 },
+        "stats": { "type": "object" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "subject", "senderName", "senderEmail", "status", "deliveryMode", "blocks", "createdBy", "createdAt", "updatedAt"]
+    },
+    "EmailEvent": {
+      "title": "EmailEvent",
+      "description": "Immutable email delivery and engagement event record.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "campaignId": { "type": "string", "maxLength": 128 },
+        "contactId": { "type": "string", "maxLength": 128 },
+        "contactEmail": { "type": "string", "maxLength": 254 },
+        "eventType": { "type": "string", "enum": ["queued", "accepted", "delivered", "opened", "clicked", "bounced", "complained", "unsubscribed", "failed", "simulated"] },
+        "deliveryMode": { "type": "string", "enum": ["live", "simulated"] },
+        "providerMessageId": { "type": "string", "maxLength": 200 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "campaignId", "contactId", "contactEmail", "eventType", "deliveryMode", "createdAt"]
+    },
+    "SuppressionRecord": {
+      "title": "SuppressionRecord",
+      "description": "Email suppression list entry preventing future marketing sends.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "reason": { "type": "string", "enum": ["unsubscribed", "bounced", "complained", "manual"] },
+        "source": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "email", "reason", "createdAt"]
+    },
+    "Workflow": {
+      "title": "Workflow",
+      "description": "Visual automation workflow definition with structured graph nodes and edges.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["draft", "active", "paused"] },
+        "version": { "type": "number" },
+        "triggerType": { "type": "string", "maxLength": 64 },
+        "nodes": { "type": "array" },
+        "edges": { "type": "array" },
+        "stats": { "type": "object" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "status", "version", "triggerType", "nodes", "edges", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AutomationJob": {
+      "title": "AutomationJob",
+      "description": "Persistent database-backed job queue entry for workflow step execution.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "workflowId": { "type": "string", "maxLength": 128 },
+        "workflowVersion": { "type": "number" },
+        "enrollmentId": { "type": "string", "maxLength": 128 },
+        "contactId": { "type": "string", "maxLength": 128 },
+        "nodeId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "running", "completed", "failed", "delayed"] },
+        "scheduledFor": { "type": "string", "maxLength": 40 },
+        "attempts": { "type": "number" },
+        "maxAttempts": { "type": "number" },
+        "idempotencyKey": { "type": "string", "maxLength": 200 },
+        "lastError": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "workflowId", "workflowVersion", "enrollmentId", "contactId", "nodeId", "status", "scheduledFor", "attempts", "maxAttempts", "idempotencyKey", "createdAt", "updatedAt"]
+    },
+    "WorkflowExecution": {
+      "title": "WorkflowExecution",
+      "description": "Audit log of executed workflow steps per enrolled contact.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "workflowId": { "type": "string", "maxLength": 128 },
+        "workflowName": { "type": "string", "maxLength": 160 },
+        "enrollmentId": { "type": "string", "maxLength": 128 },
+        "contactId": { "type": "string", "maxLength": 128 },
+        "contactName": { "type": "string", "maxLength": 160 },
+        "nodeId": { "type": "string", "maxLength": 128 },
+        "nodeType": { "type": "string", "maxLength": 64 },
+        "nodeLabel": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["completed", "skipped", "failed", "delayed"] },
+        "detail": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "workflowId", "enrollmentId", "contactId", "nodeId", "nodeType", "status", "detail", "createdAt"]
+    },
+    "LeadScoringRule": {
+      "title": "LeadScoringRule",
+      "description": "Deterministic lead scoring rule evaluating contact properties or events.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["attribute", "behavior", "decay"] },
+        "field": { "type": "string", "maxLength": 80 },
+        "operator": { "type": "string", "enum": ["equals", "contains", "greater_than", "event_occurred"] },
+        "value": { "type": "string", "maxLength": 160 },
+        "points": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "category", "field", "operator", "value", "points", "active", "createdAt", "updatedAt"]
+    },
+    "LeadScoreHistory": {
+      "title": "LeadScoreHistory",
+      "description": "Explainable score change history entry for a contact.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "contactId": { "type": "string", "maxLength": 128 },
+        "ruleId": { "type": "string", "maxLength": 128 },
+        "ruleName": { "type": "string", "maxLength": 120 },
+        "previousScore": { "type": "number" },
+        "pointsDelta": { "type": "number" },
+        "newScore": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "contactId", "ruleId", "ruleName", "previousScore", "pointsDelta", "newScore", "reason", "createdAt"]
+    },
+    "MarketingForm": {
+      "title": "MarketingForm",
+      "description": "Configurable lead capture form definition.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "slug": { "type": "string", "pattern": "^[a-z0-9\\-]+$", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "fields": { "type": "array" },
+        "submitLabel": { "type": "string", "maxLength": 60 },
+        "successMessage": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "submissionCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "slug", "fields", "submitLabel", "successMessage", "status", "submissionCount", "createdAt", "updatedAt"]
+    },
+    "FormSubmission": {
+      "title": "FormSubmission",
+      "description": "Captured marketing form submission with consent tracking.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "formId": { "type": "string", "maxLength": 128 },
+        "formName": { "type": "string", "maxLength": 120 },
+        "contactId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "data": { "type": "object" },
+        "consentGranted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "formId", "formName", "email", "data", "consentGranted", "createdAt"]
+    },
+    "LandingPage": {
+      "title": "LandingPage",
+      "description": "Safe structured marketing landing page.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "slug": { "type": "string", "pattern": "^[a-z0-9\\-]+$", "maxLength": 80 },
+        "headline": { "type": "string", "maxLength": 200 },
+        "subheadline": { "type": "string", "maxLength": 400 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "formId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "views": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "title", "slug", "headline", "status", "views", "createdAt", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Organization media library item metadata.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "fileType": { "type": "string", "maxLength": 60 },
+        "sizeBytes": { "type": "number" },
+        "url": { "type": "string", "maxLength": 600 },
+        "altText": { "type": "string", "maxLength": 200 },
+        "uploadedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "fileType", "sizeBytes", "url", "uploadedBy", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app organization notification.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "enum": ["campaign", "workflow", "crm", "security", "system"] },
+        "linkView": { "type": "string", "maxLength": 60 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "title", "message", "category", "read", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable security and operational audit log.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "actorUid", "actorEmail", "action", "targetType", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile with PII isolation."
+    },
+    "/users/{userId}/memberships/{orgId}": {
+      "schema": { "$ref": "#/entities/UserMembership" },
+      "description": "User organization membership index."
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Organization tenant workspace."
+    },
+    "/organizations/{orgId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/OrganizationMember" },
+      "description": "Organization team members and role permissions."
+    },
+    "/organizations/{orgId}/invitations/{invitationId}": {
+      "schema": { "$ref": "#/entities/Invitation" },
+      "description": "Organization team invitations."
+    },
+    "/organizations/{orgId}/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/Company" },
+      "description": "Tenant CRM companies."
+    },
+    "/organizations/{orgId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/Contact" },
+      "description": "Tenant CRM contacts and leads."
+    },
+    "/organizations/{orgId}/propertyDefinitions/{propId}": {
+      "schema": { "$ref": "#/entities/PropertyDefinition" },
+      "description": "Tenant custom contact property schema definitions."
+    },
+    "/organizations/{orgId}/segments/{segmentId}": {
+      "schema": { "$ref": "#/entities/Segment" },
+      "description": "Tenant audience segments."
+    },
+    "/organizations/{orgId}/emailTemplates/{templateId}": {
+      "schema": { "$ref": "#/entities/EmailTemplate" },
+      "description": "Tenant reusable email templates."
+    },
+    "/organizations/{orgId}/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "Tenant email campaigns."
+    },
+    "/organizations/{orgId}/emailEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/EmailEvent" },
+      "description": "Tenant email delivery and engagement events."
+    },
+    "/organizations/{orgId}/suppressionList/{recordId}": {
+      "schema": { "$ref": "#/entities/SuppressionRecord" },
+      "description": "Tenant email suppression list."
+    },
+    "/organizations/{orgId}/workflows/{workflowId}": {
+      "schema": { "$ref": "#/entities/Workflow" },
+      "description": "Tenant visual automation workflows."
+    },
+    "/organizations/{orgId}/automationJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/AutomationJob" },
+      "description": "Tenant persistent workflow execution jobs."
+    },
+    "/organizations/{orgId}/workflowExecutions/{executionId}": {
+      "schema": { "$ref": "#/entities/WorkflowExecution" },
+      "description": "Tenant workflow step execution audit trail."
+    },
+    "/organizations/{orgId}/leadScoringRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/LeadScoringRule" },
+      "description": "Tenant deterministic lead scoring rules."
+    },
+    "/organizations/{orgId}/leadScoreHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/LeadScoreHistory" },
+      "description": "Tenant lead score audit history."
+    },
+    "/organizations/{orgId}/forms/{formId}": {
+      "schema": { "$ref": "#/entities/MarketingForm" },
+      "description": "Tenant marketing lead capture forms."
+    },
+    "/organizations/{orgId}/formSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/FormSubmission" },
+      "description": "Tenant form submission records."
+    },
+    "/organizations/{orgId}/landingPages/{pageId}": {
+      "schema": { "$ref": "#/entities/LandingPage" },
+      "description": "Tenant landing pages."
+    },
+    "/organizations/{orgId}/assets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Tenant media assets."
+    },
+    "/organizations/{orgId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Tenant in-app notifications."
+    },
+    "/organizations/{orgId}/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Tenant security and activity logs."
+    }
+  }
+}

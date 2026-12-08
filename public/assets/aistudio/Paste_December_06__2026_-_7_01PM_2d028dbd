@@ -1,0 +1,1865 @@
+# PROJECT: BUILD A COMPLETE, PRODUCTION-QUALITY MARKETING AUTOMATION PLATFORM
+
+## A Powerful, Intelligent, All-in-One Marketing Automation SaaS Inspired by HubSpot
+
+### THE MOST IMPORTANT OVERALL INSTRUCTION
+
+I want you to build a complete, realistic, exceptionally polished, full-stack marketing automation platform.
+
+Do not build a simple dashboard demonstration, a static UI, a landing page, a superficial prototype, or a collection of disconnected components.
+
+Build an actual software product with real application architecture, real database design, functional backend services, authentication, authorization, persistent data, marketing workflows, analytics, campaign management, contact management, automation logic, and a properly integrated user interface.
+
+Take as much time as necessary to think through the architecture, implementation, functionality, security, and performance before and during development.
+
+I would rather have a smaller number of genuinely complete, properly engineered features than dozens of attractive but nonfunctional features.
+
+However, do not unnecessarily reduce the product scope. Implement the complete product as thoroughly as the available environment and tools permit.
+
+Make intelligent engineering decisions independently.
+
+You are responsible for making this application feel like a genuine commercial SaaS product that could realistically be used by businesses, marketing agencies, startups, and professional marketing teams.
+
+The final application should be original, professional, intuitive, fast, lightweight, responsive, highly secure, maintainable, and straightforward to run locally, push to GitHub, and deploy to Vercel or Netlify.
+
+---
+
+# 1. YOUR ROLE AND RESPONSIBILITIES
+
+Act as a complete senior product development team consisting of:
+
+- Senior SaaS product architect.
+- Principal software engineer.
+- Senior frontend developer.
+- Senior backend developer.
+- Database architect.
+- UI/UX designer.
+- Marketing automation specialist.
+- Email infrastructure engineer.
+- Data analytics engineer.
+- Cybersecurity engineer.
+- DevOps engineer.
+- Quality assurance engineer.
+- Accessibility specialist.
+- Performance optimization engineer.
+
+Think about the entire software lifecycle.
+
+Do not just write code. Understand the product, design the data model, plan the architecture, implement features, integrate services, test functionality, identify security risks, and prepare the application for deployment.
+
+Use professional engineering judgment throughout.
+
+# 2. PRODUCT VISION
+
+Build an all-in-one marketing automation platform that enables businesses to:
+
+1. Manage contacts and leads.
+2. Create and manage email campaigns.
+3. Design automated customer journeys.
+4. Segment audiences.
+5. Score and qualify leads.
+6. Track campaign performance.
+7. Build marketing forms.
+8. Manage marketing content.
+9. Automate repetitive marketing activities.
+10. Understand customer behavior.
+11. Analyze marketing performance.
+12. Manage marketing teams.
+13. Organize marketing operations.
+14. Make data-driven marketing decisions.
+
+The platform should bring these activities together in one coherent application.
+
+The experience should be comparable in functional ambition to established professional marketing platforms such as HubSpot, but must have its own brand, architecture, design language, workflows, and product identity.
+
+Do not copy HubSpot's source code, branding, proprietary assets, or exact interface.
+
+Study the general product patterns of mature marketing automation platforms and implement an original solution.
+
+# 3. PRODUCT BRAND AND DESIGN DIRECTION
+
+Create a professional SaaS identity.
+
+Do not use a generic admin-dashboard template.
+
+The product should feel like a serious, premium, modern business application.
+
+Use an original, memorable brand name.
+
+You may propose an appropriate name, but keep the brand name centralized and easy to change.
+
+Design direction:
+
+- Modern.
+- Clean.
+- Minimal.
+- Sophisticated.
+- Professional.
+- Data-oriented.
+- Intuitive.
+- Consistent.
+- Premium without being flashy.
+
+Use a carefully controlled color palette.
+
+Suggested direction:
+
+- Deep navy or charcoal for selected surfaces.
+- Clean white or soft neutral backgrounds.
+- A restrained primary accent color.
+- Carefully chosen secondary colors.
+- Subtle borders.
+- Minimal shadows.
+- Excellent typography.
+- Clear data visualization.
+- Consistent spacing.
+
+Avoid:
+
+- Excessive gradients.
+- Excessive glassmorphism.
+- Unnecessary animations.
+- Oversized headings.
+- Cluttered dashboards.
+- Too many colors.
+- Excessive cards.
+- Unnecessary decorative icons.
+- Repetitive UI patterns.
+
+The design must prioritize clarity and productivity.
+
+Use consistent design tokens for:
+
+- Colors.
+- Typography.
+- Spacing.
+- Border radii.
+- Shadows.
+- Layout.
+- Buttons.
+- Inputs.
+- Tables.
+- Dialogs.
+- Dropdowns.
+- Charts.
+- Status indicators.
+
+Use reusable components rather than styling every screen independently.
+
+# 4. COMPLETE APPLICATION STRUCTURE
+
+Build a real application with a professional navigation structure.
+
+Recommended main navigation:
+
+**Overview**
+- Marketing dashboard.
+- Performance overview.
+- Recent activity.
+- Important notifications.
+
+**CRM**
+- Contacts.
+- Companies.
+- Leads.
+- Deals or opportunities.
+- Lists and segments.
+- Activity history.
+
+**Marketing**
+- Email campaigns.
+- Campaign templates.
+- Campaign calendar.
+- Marketing forms.
+- Landing pages.
+- Marketing assets.
+
+**Automation**
+- Customer journeys.
+- Workflow builder.
+- Automation rules.
+- Workflow history.
+- Execution monitoring.
+
+**Analytics**
+- Marketing analytics.
+- Email analytics.
+- Lead analytics.
+- Campaign comparisons.
+- Conversion reports.
+
+**Content**
+- Email templates.
+- Reusable content.
+- Brand assets.
+- Media library.
+
+**Settings**
+- Account settings.
+- Organization settings.
+- Team members.
+- Roles and permissions.
+- Integrations.
+- Email configuration.
+- API configuration.
+- Billing architecture.
+- Security settings.
+
+Implement a responsive sidebar and top navigation.
+
+On smaller screens, provide an appropriate mobile navigation system.
+
+Keep the navigation consistent throughout the application.
+
+Every navigation item must lead to an actual implemented page.
+
+Do not create navigation items that lead to empty screens or nonfunctional placeholders.
+
+# 5. AUTHENTICATION AND USER MANAGEMENT
+
+Authentication must be implemented properly.
+
+Use Supabase Authentication.
+
+Implement:
+
+- User registration.
+- Email and password login.
+- Logout.
+- Email verification.
+- Password reset.
+- Password recovery.
+- Protected routes.
+- Session persistence.
+- Secure authentication state.
+- Appropriate authentication error handling.
+
+Support Google authentication if the required OAuth credentials are configured.
+
+Do not require Google authentication to run the core application locally.
+
+Implement an organization-based multi-tenant architecture.
+
+Users should belong to organizations or workspaces.
+
+Support:
+
+- Organization creation.
+- Organization switching.
+- Workspace settings.
+- Team invitations.
+- Team member management.
+- Role-based access control.
+
+Define roles such as:
+
+- Owner.
+- Administrator.
+- Marketing Manager.
+- Marketing Specialist.
+- Analyst.
+- Read-only Member.
+
+Enforce permissions on the backend, not merely by hiding frontend buttons.
+
+A user from one organization must never access another organization's contacts, campaigns, analytics, files, workflows, or other private data.
+
+# 6. CRM AND CONTACT MANAGEMENT
+
+Build a functional CRM module.
+
+This is one of the core features.
+
+## Contacts
+
+Implement:
+
+- Contact creation.
+- Contact editing.
+- Contact deletion with appropriate safeguards.
+- Contact search.
+- Filtering.
+- Sorting.
+- Pagination.
+- Bulk actions.
+- Contact import.
+- Contact export.
+- Contact detail pages.
+- Contact activity timelines.
+
+Contact information may include:
+
+- First name.
+- Last name.
+- Email.
+- Phone.
+- Company.
+- Job title.
+- Country.
+- City.
+- Lifecycle stage.
+- Lead status.
+- Source.
+- Assigned owner.
+- Tags.
+- Custom properties.
+- Marketing consent status.
+- Creation date.
+- Last activity date.
+
+Use a flexible but properly validated custom-property architecture.
+
+Do not hardcode all possible contact attributes.
+
+Allow administrators to define additional contact properties.
+
+## Contact Detail Pages
+
+Every contact should have a comprehensive profile.
+
+Display:
+
+- Personal information.
+- Contact properties.
+- Associated company.
+- Assigned owner.
+- Tags.
+- Lifecycle stage.
+- Marketing consent.
+- Email engagement history.
+- Campaign interactions.
+- Form submissions.
+- Workflow enrollment history.
+- Notes.
+- Activity timeline.
+
+## Companies
+
+Implement company records and contact associations.
+
+Support company creation, editing, searching, filtering, and viewing associated contacts.
+
+## Lead Management
+
+Implement:
+
+- Lead creation.
+- Lead assignment.
+- Lead status.
+- Lead qualification.
+- Lead source tracking.
+- Lead scoring.
+- Lead activity.
+- Lead conversion status.
+
+All CRM data must be stored persistently.
+
+# 7. AUDIENCE SEGMENTATION
+
+Build a powerful audience segmentation engine.
+
+Users must be able to create static and dynamic segments.
+
+Examples:
+
+- Contacts from Kenya.
+- Contacts who opened a particular campaign.
+- Contacts who submitted a specific form.
+- Contacts with a particular lifecycle stage.
+- Contacts who have not interacted for 30 days.
+- Contacts with a lead score above a configurable threshold.
+- Contacts belonging to a specific company.
+- Contacts matching multiple conditions.
+
+Support logical operators:
+
+- AND.
+- OR.
+- NOT where appropriate.
+
+Implement a reusable segment-condition builder.
+
+Segment conditions must be validated and safely translated into database queries.
+
+Never directly concatenate arbitrary user-provided strings into SQL.
+
+Dynamic segments must update based on the underlying contact data and qualifying events.
+
+# 8. EMAIL MARKETING AND CAMPAIGN MANAGEMENT
+
+Build a complete email marketing module.
+
+Users must be able to create, edit, schedule, manage, and analyze email campaigns.
+
+## Campaign Management
+
+Implement:
+
+- Campaign creation.
+- Campaign editing.
+- Campaign duplication.
+- Campaign deletion.
+- Campaign scheduling.
+- Campaign cancellation.
+- Campaign drafts.
+- Campaign previews.
+- Campaign status tracking.
+- Audience selection.
+- Campaign sending configuration.
+
+Campaign statuses:
+
+- Draft.
+- Scheduled.
+- Queued.
+- Sending.
+- Sent.
+- Paused.
+- Cancelled.
+- Failed.
+
+## Email Editor
+
+Create a clean, powerful email editor.
+
+Support:
+
+- Subject line.
+- Preview text.
+- Sender name.
+- Sender email.
+- Reply-to address.
+- Email body.
+- Rich text formatting.
+- Links.
+- Images.
+- Buttons.
+- Layout blocks.
+- Personalization variables.
+- Reusable templates.
+
+Provide a visual editing experience.
+
+Use a structured email content model rather than storing arbitrary unsafe HTML.
+
+Generate email-safe HTML on the backend.
+
+Support responsive email layouts.
+
+Provide desktop and mobile previews.
+
+Ensure the generated email is compatible with common email clients as far as reasonably possible.
+
+## Personalization
+
+Support variables such as:
+
+- First name.
+- Last name.
+- Email.
+- Company.
+- Custom contact properties.
+
+Use safe fallback values when information is missing.
+
+Never allow arbitrary template expressions to execute code.
+
+## Campaign Sending
+
+Build a provider-independent email delivery architecture.
+
+Do not hardcode an email service into the campaign logic.
+
+Create a reusable email provider interface.
+
+Support integration adapters for providers such as:
+
+- Resend.
+- SendGrid.
+- Amazon SES.
+
+Choose a practical initial provider based on availability and setup complexity.
+
+However, do not assume API credentials exist.
+
+Ask me which external API integrations or credentials are available before requiring them.
+
+If credentials are not available, implement a fully functional campaign composition and testing environment with a clearly identified simulation or preview mode.
+
+Never display a campaign as genuinely sent when it was only simulated.
+
+## Email Deliverability
+
+Implement proper foundations for:
+
+- Sender identity.
+- Verified sending domains.
+- SPF documentation.
+- DKIM documentation.
+- DMARC documentation.
+- Bounce handling.
+- Complaint handling.
+- Unsubscribe processing.
+- Suppression lists.
+- Sending rate limits.
+- Retry handling.
+- Delivery status tracking.
+
+Do not promise successful email delivery merely because a provider API accepted a request.
+
+Distinguish between queued, accepted, delivered, bounced, complained about, and failed states where provider data supports them.
+
+# 9. VISUAL CUSTOMER JOURNEY BUILDER
+
+This must be one of the platform's most impressive features.
+
+Create an actual visual workflow builder.
+
+Do not create a static illustration that looks like a workflow builder.
+
+Users should be able to construct automation workflows.
+
+Support nodes such as:
+
+TRIGGERS:
+- Contact created.
+- Form submitted.
+- Contact enters a segment.
+- Email opened.
+- Link clicked.
+- Contact property updated.
+- Date-based trigger.
+- Tag added.
+
+ACTIONS:
+- Send email.
+- Add tag.
+- Remove tag.
+- Update contact property.
+- Assign contact owner.
+- Add contact to a segment.
+- Remove contact from a segment.
+- Wait or delay.
+- Create internal notification.
+- Update lifecycle stage.
+
+CONDITIONS:
+- Contact property condition.
+- Lead score condition.
+- Segment membership.
+- Previous interaction.
+- Email engagement.
+- AND/OR branching.
+
+WORKFLOW MANAGEMENT:
+- Create workflow.
+- Edit workflow.
+- Save workflow.
+- Activate workflow.
+- Pause workflow.
+- Duplicate workflow.
+- View execution history.
+- View execution errors.
+- Inspect individual contact journeys.
+
+The builder should support:
+
+- Visual nodes.
+- Connections.
+- Branches.
+- Node configuration.
+- Drag and drop.
+- Zoom.
+- Pan.
+- Undo/redo where practical.
+- Validation.
+- Save and restore.
+
+Use a suitable React flow library where appropriate.
+
+Represent workflows as structured, versioned data.
+
+Never rely on the visual canvas as the sole source of workflow truth.
+
+## Workflow Execution Engine
+
+Build an actual backend workflow execution architecture.
+
+It must support:
+
+- Trigger evaluation.
+- Workflow enrollment.
+- Step execution.
+- Delays.
+- Conditional branching.
+- Retry policies.
+- Execution logs.
+- Failure states.
+- Idempotency.
+- Duplicate-event prevention.
+- Execution recovery.
+
+Do not execute long-running workflows directly inside ordinary frontend requests.
+
+Implement a persistent job queue or equivalent reliable scheduling mechanism.
+
+Use database-backed jobs with:
+
+- Job status.
+- Scheduled execution time.
+- Attempt count.
+- Lock or lease information.
+- Retry time.
+- Error details.
+- Idempotency key.
+
+Create an execution worker compatible with the chosen deployment architecture.
+
+For serverless hosting, implement short, bounded execution batches triggered through secure scheduled endpoints or supported background execution mechanisms.
+
+Provide a local worker command for development.
+
+Do not assume that Vercel or Netlify serverless functions can run forever.
+
+Make the worker architecture replaceable if a dedicated worker service becomes necessary later.
+
+# 10. LEAD SCORING ENGINE
+
+Implement a configurable lead scoring system.
+
+Users should be able to assign positive and negative points based on contact attributes and behavior.
+
+Examples:
+
+- Email opened.
+- Link clicked.
+- Form submitted.
+- Website interaction.
+- Contact property matches.
+- Company information matches.
+- Recent activity.
+- Inactivity.
+- Unsubscribed status.
+
+Allow administrators to configure:
+
+- Scoring rules.
+- Point values.
+- Conditions.
+- Score thresholds.
+- Qualification categories.
+
+Provide a transparent explanation of why each lead received its score.
+
+Display:
+
+- Current score.
+- Previous score.
+- Score changes.
+- Qualification status.
+- Contributing activities.
+
+Avoid arbitrary or unexplained AI-generated scores.
+
+Implement deterministic scoring first.
+
+Keep the architecture ready for future predictive scoring, but do not pretend predictive AI exists without an actual model or integration.
+
+# 11. MARKETING FORMS AND LANDING PAGES
+
+Build a marketing form builder.
+
+Support:
+
+- Text fields.
+- Email fields.
+- Phone fields.
+- Dropdowns.
+- Checkboxes.
+- Radio buttons.
+- Consent fields.
+- Required fields.
+- Custom properties.
+- Validation.
+- Submission success messages.
+
+Forms must be configurable and reusable.
+
+Implement secure public form submission endpoints.
+
+Validate all submissions on the server.
+
+Implement:
+
+- Rate limiting.
+- Spam protection.
+- Input validation.
+- Duplicate handling.
+- Consent capture.
+- Submission timestamps.
+- Submission tracking.
+
+Build a basic landing-page builder if feasible within the available implementation environment.
+
+Support reusable sections, text, images, buttons, forms, and responsive previews.
+
+Ensure published pages have unique, safe routes.
+
+Do not allow arbitrary scripts or unsafe HTML to execute.
+
+# 12. CAMPAIGN ANALYTICS
+
+Build a comprehensive marketing analytics module.
+
+Use actual stored campaign events and aggregated database data.
+
+Display metrics such as:
+
+- Emails sent.
+- Emails accepted.
+- Delivered emails, where confirmed.
+- Bounces.
+- Opens.
+- Unique opens.
+- Clicks.
+- Unique clicks.
+- Unsubscribes.
+- Complaints.
+- Conversion events.
+
+Calculate metrics using clearly defined formulas.
+
+Do not invent statistics.
+
+Do not display random numbers as real analytics.
+
+Clearly distinguish demo data from real organization data.
+
+Create:
+
+- Campaign performance charts.
+- Engagement trends.
+- Campaign comparisons.
+- Audience growth.
+- Conversion reports.
+- Lead source reports.
+- Workflow performance.
+- Contact engagement reports.
+
+Support:
+
+- Date filters.
+- Campaign filters.
+- Segment filters.
+- Export functionality.
+
+Track the limitations of email tracking.
+
+For example, opens may be affected by privacy protections and automated image loading.
+
+Do not present opens as a perfectly accurate measure of human engagement.
+
+# 13. MAIN DASHBOARD
+
+Build a professional overview dashboard.
+
+Include:
+
+- Total contacts.
+- New contacts.
+- Qualified leads.
+- Active campaigns.
+- Emails sent.
+- Engagement overview.
+- Conversion overview.
+- Active workflows.
+- Recent campaign performance.
+- Recent activity.
+- Important alerts.
+- Upcoming scheduled campaigns.
+
+Allow date-range filtering.
+
+Provide useful empty states when an organization has no data.
+
+Provide a clear onboarding experience for new organizations.
+
+Do not overwhelm users with charts that provide no actionable information.
+
+Every dashboard metric must be backed by actual data or explicitly labeled demo data.
+
+# 14. CONTENT AND ASSET MANAGEMENT
+
+Implement a media library.
+
+Support:
+
+- Uploading images.
+- Listing assets.
+- Previewing assets.
+- Deleting assets.
+- Organizing assets.
+- Reusing assets in campaigns.
+- File type validation.
+- File size limits.
+
+Use Supabase Storage with private buckets by default.
+
+Use secure access policies.
+
+Use signed URLs where appropriate.
+
+Do not expose unrestricted storage access.
+
+Optimize images before storing them where practical.
+
+Keep storage paths organized by organization.
+
+# 15. NOTIFICATIONS AND ACTIVITY
+
+Implement an in-app notification system.
+
+Notifications may include:
+
+- Campaign sent.
+- Campaign failed.
+- Workflow failed.
+- Workflow completed.
+- New contact.
+- New form submission.
+- Team invitation.
+- Important security activity.
+
+Include:
+
+- Read/unread states.
+- Notification timestamps.
+- Notification preferences.
+- Relevant destination links.
+
+Build an activity log for important user and system actions.
+
+# 16. TEAM MANAGEMENT AND PERMISSIONS
+
+Support multiple users within an organization.
+
+Implement:
+
+- Team invitations.
+- Invitation expiration.
+- Invitation acceptance.
+- Member removal.
+- Role changes.
+- Permission checks.
+- Organization ownership.
+
+Prevent unauthorized privilege escalation.
+
+Record important administrative actions.
+
+Make it possible to expand the role and permission system later without redesigning the entire application.
+
+# 17. DATABASE ARCHITECTURE
+
+Use Supabase PostgreSQL.
+
+Design a proper relational database.
+
+Potential entities include:
+
+- users/profiles.
+- organizations.
+- organization_members.
+- invitations.
+- contacts.
+- companies.
+- contact_properties.
+- contact_property_definitions.
+- tags.
+- contact_tags.
+- segments.
+- campaigns.
+- campaign_recipients.
+- email_templates.
+- email_events.
+- workflows.
+- workflow_versions.
+- workflow_enrollments.
+- workflow_executions.
+- workflow_steps.
+- automation_jobs.
+- lead_scoring_rules.
+- lead_score_history.
+- forms.
+- form_fields.
+- form_submissions.
+- landing_pages.
+- assets.
+- notifications.
+- activity_logs.
+- integrations.
+- consent_records.
+- suppression_records.
+
+This is a proposed conceptual model, not an instruction to create unnecessary tables blindly.
+
+Design the final schema based on actual relationships and functionality.
+
+Requirements:
+
+- Proper primary keys.
+- Foreign keys.
+- Appropriate indexes.
+- Unique constraints.
+- Check constraints.
+- Timestamps.
+- Referential integrity.
+- Organization-level ownership.
+- Migration files.
+- Proper deletion behavior.
+
+Use UUIDs where appropriate.
+
+Avoid storing duplicate information unnecessarily.
+
+Create reproducible SQL migrations.
+
+Do not make manual database dashboard changes the only way to configure the application.
+
+All essential database changes must be documented and reproducible.
+
+# 18. MULTI-TENANT SECURITY AND ROW LEVEL SECURITY
+
+This is one of the most important requirements.
+
+Enable PostgreSQL Row Level Security on all relevant tenant-owned tables.
+
+Every organization-owned record must have an appropriate organization relationship.
+
+Write and test RLS policies.
+
+Users must only access records belonging to organizations where they have appropriate permissions.
+
+Never rely exclusively on frontend filtering.
+
+Never trust an organization ID supplied by the browser without validating membership and permissions on the backend.
+
+Protect:
+
+- Contacts.
+- Companies.
+- Campaigns.
+- Campaign events.
+- Workflows.
+- Workflow executions.
+- Segments.
+- Forms.
+- Submissions.
+- Assets.
+- Notifications.
+- Settings.
+- Integrations.
+- Billing records.
+
+Use server-side authorization checks.
+
+Use least-privilege access.
+
+Do not expose service-role credentials to the browser.
+
+Keep administrative database operations server-side.
+
+Provide tests for cross-tenant access attempts.
+
+# 19. BACKEND ARCHITECTURE
+
+Use Next.js with TypeScript.
+
+Use server-side application logic for sensitive operations.
+
+Implement appropriate API routes or server actions.
+
+Separate:
+
+- UI components.
+- Application services.
+- Business logic.
+- Database access.
+- Authentication.
+- Authorization.
+- External integrations.
+- Background processing.
+- Validation.
+- Error handling.
+
+Create reusable service interfaces.
+
+Avoid putting all business logic inside page components.
+
+Avoid giant files.
+
+Avoid unnecessary abstractions.
+
+Use clear naming.
+
+Implement structured error handling.
+
+Validate inputs using Zod or an equivalent reliable validation library.
+
+Validate again on the server, even if the frontend already validates.
+
+Use typed database access.
+
+Do not use untyped database operations everywhere.
+
+# 20. EXTERNAL API AND INTEGRATION REQUIREMENTS
+
+Before implementing integrations that require external services, identify them.
+
+Potential integrations:
+
+- Email delivery provider.
+- Google OAuth.
+- Analytics provider.
+- Webhook endpoints.
+- Payment provider.
+- External CRM integrations.
+- AI services, if genuinely useful.
+
+Do not invent API keys.
+
+Do not assume I have paid subscriptions.
+
+Do not make the application dependent on an API that has not been configured.
+
+If an API is required:
+
+1. Explain why it is needed.
+2. Identify the exact provider.
+3. Explain whether it is free, paid, or has a free tier.
+4. Identify the credentials required.
+5. Identify where credentials should be configured.
+6. Explain any limitations.
+7. Provide a secure integration adapter.
+8. Provide a working test or mock implementation where possible.
+
+Ask me for API credentials or integration choices when genuinely necessary.
+
+However, do not stop the entire project because external credentials are unavailable.
+
+Build the integration interfaces and complete the independent functionality.
+
+Provide a clearly labeled demo or development mode.
+
+Never silently substitute simulated behavior for real external functionality.
+
+# 21. SECURITY — ABSOLUTE PRIORITY
+
+Treat security as a fundamental architectural requirement.
+
+Do not add security as an afterthought.
+
+## Secrets and Environment Variables
+
+All sensitive credentials must remain server-side.
+
+Examples:
+
+- Supabase service-role key.
+- Email provider API keys.
+- OAuth client secrets.
+- Webhook signing secrets.
+- Payment provider secrets.
+- Database credentials.
+- Private encryption keys.
+
+Never expose them in:
+
+- Client-side JavaScript.
+- Public environment variables.
+- GitHub repositories.
+- Browser storage.
+- HTML.
+- Frontend configuration.
+- Console logs.
+- Error messages.
+
+Use environment variables.
+
+Create a complete .env.example with placeholder values only.
+
+Use the correct server-only and public environment variable boundaries.
+
+## Authentication Security
+
+Implement secure session handling.
+
+Validate permissions on the server.
+
+Use proper session expiration and refresh behavior.
+
+Protect sensitive operations.
+
+## Application Security
+
+Implement:
+
+- Input validation.
+- Output encoding.
+- SQL injection prevention.
+- Cross-site scripting protection.
+- CSRF protections where applicable.
+- Secure cookie configuration.
+- Rate limiting.
+- Secure file uploads.
+- Safe URL validation.
+- Secure redirects.
+- Webhook signature verification.
+- Idempotency for sensitive operations.
+- Dependency vulnerability checks.
+- Safe error handling.
+
+Avoid unsafe dynamic HTML.
+
+Never execute user-submitted code.
+
+## Privacy and Marketing Compliance
+
+Marketing software handles personal information.
+
+Implement privacy-conscious foundations.
+
+Include:
+
+- Marketing consent records.
+- Consent timestamps.
+- Consent source.
+- Unsubscribe functionality.
+- Suppression lists.
+- Data export.
+- Contact deletion.
+- Data retention controls.
+- Access restrictions.
+- Privacy settings.
+- Audit trails.
+
+Respect applicable data protection requirements, including relevant Kenyan data protection requirements where applicable, as well as GDPR and other relevant regulations depending on customer location.
+
+Do not claim automatic legal compliance.
+
+Make the application support responsible marketing practices.
+
+Unsubscribe must be reliable and must prevent further marketing sends to suppressed addresses.
+
+## Security Documentation
+
+Include a SECURITY.md file explaining:
+
+- Security architecture.
+- Environment variables.
+- RLS policies.
+- Authentication.
+- Authorization.
+- File access.
+- Webhook protection.
+- Known limitations.
+- Production security checklist.
+
+# 22. APPLICATION PERFORMANCE
+
+Make the application as lightweight and fast as reasonably possible.
+
+Performance must be considered in every architectural decision.
+
+Implement:
+
+- Server rendering where beneficial.
+- Client rendering only where necessary.
+- Code splitting.
+- Lazy loading.
+- Pagination.
+- Database indexes.
+- Efficient queries.
+- Caching where safe.
+- Optimized images.
+- Minimal dependencies.
+- Efficient state management.
+- Debounced search.
+- Proper loading states.
+- Efficient chart rendering.
+- Virtualized large tables where beneficial.
+
+Do not retrieve thousands of contacts just to display the first 20.
+
+Use server-side pagination.
+
+Avoid unnecessary network requests.
+
+Avoid unnecessary re-renders.
+
+Avoid loading large libraries on every route.
+
+Do not overuse realtime subscriptions.
+
+Use realtime functionality only where it provides meaningful value.
+
+Ensure background tasks do not slow down user-facing requests.
+
+Make the application feel fast on ordinary laptops and smartphones.
+
+# 23. RESPONSIVE DESIGN
+
+Support:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Smartphone.
+
+Do not simply shrink desktop layouts.
+
+Design responsive layouts deliberately.
+
+Desktop:
+
+- Professional sidebar.
+- Spacious dashboard.
+- Efficient data tables.
+- Multi-column layouts.
+
+Tablet:
+
+- Adaptive sidebar.
+- Balanced two-column layouts where appropriate.
+- Touch-friendly controls.
+- Flexible chart layouts.
+
+Mobile:
+
+- Compact navigation.
+- Readable tables or responsive list alternatives.
+- Properly sized buttons.
+- Appropriate dialogs and sheets.
+- No horizontal overflow.
+- Accessible form layouts.
+
+Test both portrait and landscape orientations.
+
+Use consistent breakpoints.
+
+# 24. LOADING, EMPTY, SUCCESS, AND ERROR STATES
+
+Every major feature must include appropriate application states.
+
+Implement:
+
+- Loading skeletons.
+- Empty states.
+- Error states.
+- Success feedback.
+- Disabled states.
+- Confirmation dialogs.
+- Form validation feedback.
+- Retry actions.
+
+Examples:
+
+When there are no contacts, explain how to add or import contacts.
+
+When there are no campaigns, guide the user toward creating one.
+
+When a workflow fails, display useful execution information.
+
+When an API is unavailable, communicate the limitation honestly.
+
+Never leave the user looking at a blank screen.
+
+Never display a perpetual loading indicator.
+
+# 25. REALISTIC DEMO ENVIRONMENT
+
+Create a convincing demo experience.
+
+This is important because I may initially run the application without external API credentials.
+
+Implement an optional demo environment containing realistic sample information.
+
+Include:
+
+- Sample contacts.
+- Sample companies.
+- Sample segments.
+- Sample campaigns.
+- Sample workflows.
+- Sample lead scores.
+- Sample campaign analytics.
+- Sample activity history.
+
+Make the data believable and internally consistent.
+
+For example, a campaign's sent count, delivery events, clicks, and conversions should make logical sense.
+
+Clearly identify demo data.
+
+Do not mix demo information with real organization data.
+
+Provide an appropriate demo setup process.
+
+The demo environment must not falsely report real email deliveries or real external activity.
+
+# 26. BILLING AND SAAS READINESS
+
+Prepare the architecture for future commercial use.
+
+Include a subscription and plan architecture.
+
+Potential plans:
+
+- Free.
+- Starter.
+- Professional.
+- Enterprise.
+
+Prepare configurable limits for:
+
+- Contacts.
+- Monthly email volume.
+- Team members.
+- Active workflows.
+- Storage.
+- Marketing forms.
+
+Do not hardcode limits across dozens of frontend components.
+
+Centralize plan configuration.
+
+Implement subscription data structures and permission checks.
+
+If a payment provider is not configured, do not pretend payments are processed.
+
+Keep the billing module ready for a genuine future Stripe integration or another appropriate provider.
+
+Do not block the core application on billing integration.
+
+# 27. AI READINESS
+
+Do not make AI a dependency for basic platform functionality.
+
+However, prepare clean interfaces for future AI-powered capabilities, such as:
+
+- Email subject suggestions.
+- Campaign copy assistance.
+- Audience insights.
+- Campaign recommendations.
+- Lead enrichment.
+- Marketing performance summaries.
+- Workflow suggestions.
+
+If no AI API is configured, these features must not break the application.
+
+Do not expose AI API keys.
+
+Do not generate fabricated business insights.
+
+Clearly distinguish suggestions from verified analytics.
+
+# 28. CLEAN CODE AND ENGINEERING STANDARDS
+
+Write clean, professional, maintainable code.
+
+Use:
+
+- TypeScript strict mode.
+- Clear interfaces.
+- Small focused components.
+- Reusable services.
+- Consistent naming.
+- Separation of concerns.
+- Appropriate abstractions.
+- Centralized configuration.
+- Typed API responses.
+- Centralized error handling.
+- Database migrations.
+- Meaningful comments where necessary.
+
+Avoid:
+
+- Massive components.
+- Duplicate logic.
+- Unnecessary dependencies.
+- Unnecessary files.
+- Excessive abstraction.
+- Excessive any types.
+- Unsafe type assertions.
+- Hardcoded credentials.
+- Hardcoded organization IDs.
+- Hardcoded user IDs.
+- Hardcoded fake statistics.
+- Hardcoded project-specific URLs.
+- Hardcoded API responses presented as real data.
+- Empty functions.
+- Fake buttons.
+- Dead routes.
+- Unimplemented TODOs presented as complete features.
+
+Use configuration and database-backed records wherever information should be dynamic.
+
+Do not hardcode values that administrators or users should be able to configure.
+
+Some constants are legitimate, such as application defaults, status identifiers, and design tokens. Centralize these rather than scattering them across the application.
+
+# 29. RECOMMENDED TECHNOLOGY STACK
+
+Use a coherent and lightweight stack.
+
+Frontend and application:
+
+- Next.js.
+- React.
+- TypeScript.
+- Tailwind CSS.
+- A carefully selected accessible component library.
+- Lucide icons.
+
+Backend:
+
+- Next.js server-side functionality.
+- Supabase.
+- PostgreSQL.
+- Secure API routes or server actions.
+
+Authentication:
+
+- Supabase Auth.
+
+Database:
+
+- Supabase PostgreSQL.
+- Row Level Security.
+- Reproducible SQL migrations.
+
+Storage:
+
+- Supabase Storage.
+
+Validation:
+
+- Zod.
+
+Forms:
+
+- React Hook Form where useful.
+
+Workflow visualization:
+
+- React Flow or a suitable maintained alternative.
+
+Charts:
+
+- Recharts or another lightweight appropriate library.
+
+Tables:
+
+- A reliable table library where appropriate.
+
+Testing:
+
+- Vitest.
+- React Testing Library.
+- Playwright.
+
+Code quality:
+
+- ESLint.
+- Prettier.
+- TypeScript strict mode.
+
+Deployment:
+
+- Vercel as the primary deployment target.
+- Netlify as an additional supported target where compatible.
+
+Choose compatible stable versions.
+
+Do not install multiple libraries that perform the same job.
+
+Before adding a dependency, establish why it is necessary.
+
+Do not use deprecated APIs.
+
+# 30. LOCAL DEVELOPMENT AND VS CODE
+
+The project must be straightforward to run on my Windows computer using VS Code.
+
+I want to be able to:
+
+1. Open the project folder in VS Code.
+2. Install the dependencies.
+3. Configure the environment.
+4. Start the development server.
+5. Open the application in my browser.
+6. Work with the project immediately.
+
+Provide proper scripts in package.json.
+
+At minimum, include appropriate commands for:
+
+- Development.
+- Production build.
+- Production start.
+- Type checking.
+- Linting.
+- Unit tests.
+- Browser tests.
+- Database migrations.
+- Local background worker.
+
+Use Windows-compatible instructions.
+
+Do not assume I am using Ubuntu.
+
+If Docker is required for any optional local service, provide clear instructions and an alternative where practical.
+
+If Supabase credentials are not available, provide a clearly separated local/demo mode wherever technically feasible.
+
+Explain which functions require a real Supabase project.
+
+# 31. GITHUB READINESS
+
+The project must be ready to push to GitHub.
+
+Include:
+
+- .gitignore.
+- README.md.
+- LICENSE.
+- .env.example.
+- SECURITY.md.
+- Appropriate configuration files.
+- Database migrations.
+- Tests.
+
+Never include:
+
+- .env files.
+- API keys.
+- Service-role keys.
+- Private credentials.
+- Database passwords.
+- Private user data.
+- Generated secret files.
+
+Ensure the project can be cloned and configured using the README instructions.
+
+Do not leave references to local absolute file paths.
+
+Do not include unnecessary generated build artifacts.
+
+# 32. VERCEL AND NETLIFY DEPLOYMENT
+
+Make deployment as straightforward as possible.
+
+Vercel should be the primary deployment target.
+
+Netlify should also be supported where the selected Next.js features and runtime are compatible.
+
+Before selecting platform-dependent functionality, verify that it is supported by both targets or provide a documented alternative.
+
+Implement:
+
+- Production build configuration.
+- Correct environment variable handling.
+- Route configuration.
+- Asset handling.
+- Caching.
+- Security headers.
+- Database connection handling.
+- Background job integration.
+- Production error handling.
+
+Do not assume background workers can run indefinitely inside serverless functions.
+
+Keep background execution separate from normal web requests.
+
+Provide complete deployment instructions for both platforms.
+
+Explain how to configure the Supabase project.
+
+Explain how to configure authentication URLs.
+
+Explain how to configure email provider credentials.
+
+Explain how to configure scheduled jobs.
+
+Explain how to run migrations.
+
+Include a post-deployment checklist.
+
+The application must also be usable locally without deployment.
+
+# 33. COMPLETE README DOCUMENTATION
+
+Write a genuinely comprehensive README.md.
+
+Do not produce a generic README with only a project name and a few commands.
+
+Include:
+
+1. Project overview.
+2. Product objectives.
+3. Main features.
+4. Screenshots section.
+5. Technology stack.
+6. Architecture overview.
+7. Folder structure.
+8. Prerequisites.
+9. Windows setup instructions.
+10. VS Code setup.
+11. Dependency installation.
+12. Environment variable configuration.
+13. Supabase project setup.
+14. Database migration instructions.
+15. Authentication setup.
+16. Storage setup.
+17. Demo mode.
+18. Email provider setup.
+19. Background worker setup.
+20. Testing instructions.
+21. Production build instructions.
+22. GitHub publishing instructions.
+23. Vercel deployment.
+24. Netlify deployment.
+25. Security considerations.
+26. Troubleshooting.
+27. Known limitations.
+28. Future development possibilities.
+29. License.
+
+Every command must match the actual project.
+
+Do not document features that have not been implemented.
+
+# 34. TESTING AND VERIFICATION
+
+Do not assume that code is correct because it looks correct.
+
+Actually run the available checks.
+
+Test:
+
+- Application startup.
+- Registration.
+- Login.
+- Logout.
+- Password reset.
+- Protected routes.
+- Organization creation.
+- Team permissions.
+- Contact CRUD.
+- Company CRUD.
+- Contact filtering.
+- Contact imports.
+- Contact exports.
+- Segmentation.
+- Campaign creation.
+- Email editing.
+- Campaign scheduling.
+- Provider integration behavior.
+- Workflow creation.
+- Workflow validation.
+- Workflow execution.
+- Lead scoring.
+- Form submissions.
+- Analytics calculations.
+- File uploads.
+- Notifications.
+- Error states.
+- Responsive layouts.
+- Tenant isolation.
+- RLS policies.
+- Unauthorized access.
+- Production builds.
+
+Test important security boundaries.
+
+Test whether one organization can access another organization's data.
+
+Test whether a user can perform actions outside their assigned role.
+
+Test that secrets are never returned to browser responses.
+
+Run dependency security checks.
+
+Run type checking.
+
+Run linting.
+
+Run unit tests.
+
+Run browser tests where the environment permits.
+
+Fix errors instead of hiding them.
+
+Never disable important checks just to obtain a successful build.
+
+Do not claim something has passed unless you actually ran the test.
+
+# 35. PERFORMANCE AND SCALABILITY
+
+Design for realistic growth.
+
+The architecture should support an application with growing numbers of organizations, contacts, campaigns, and automation events.
+
+Use:
+
+- Proper database indexes.
+- Paginated data.
+- Efficient queries.
+- Batch operations.
+- Background processing.
+- Rate limits.
+- Controlled concurrency.
+- Efficient event storage.
+- Aggregated analytics where appropriate.
+- Reusable caching strategies.
+
+Do not load every contact or every event into browser memory.
+
+Avoid unbounded database queries.
+
+Avoid processing large campaigns inside a single HTTP request.
+
+Implement batch sending with configurable limits.
+
+Implement safe retries and idempotency.
+
+Make analytics queries efficient.
+
+Avoid premature microservices.
+
+A well-structured modular monolith is preferable initially.
+
+# 36. DEVELOPMENT COMPLETENESS RULES
+
+This project must be built as a complete product, not as a phased demonstration that stops after a dashboard.
+
+You have permission to make reasonable decisions and implement the entire application without asking me to approve every small component.
+
+Take sufficient time to plan, code, test, review, and improve.
+
+Do not rush to produce a superficial result.
+
+However, if you encounter a genuine blocker, such as missing API credentials, unavailable infrastructure, or an irreversible configuration decision, ask me a clear and specific question.
+
+Do not repeatedly ask for information you can reasonably determine yourself.
+
+Do not stop implementing independent features while waiting for an external integration.
+
+Maintain a feature checklist and implementation status.
+
+Distinguish:
+
+- Fully implemented.
+- Implemented but awaiting credentials.
+- Partially implemented.
+- Not implemented.
+- Tested.
+- Not yet tested.
+
+Do not present unfinished functionality as complete.
+
+If the development environment supports file creation and terminal execution, create and modify the actual project files directly.
+
+Do not merely give me a theoretical implementation plan.
+
+If the environment cannot create or modify files directly, provide complete file contents and precise file paths.
+
+Before modifying an existing project, inspect its current files and preserve working functionality.
+
+# 37. FINAL ACCEPTANCE CRITERIA
+
+The application is only considered complete when:
+
+- It has a coherent, original brand.
+- The frontend is fully implemented.
+- The backend is implemented.
+- The database is properly designed.
+- Authentication works.
+- Authorization works.
+- Multi-tenancy works.
+- RLS policies are implemented and tested.
+- CRM functionality works.
+- Contact management works.
+- Audience segmentation works.
+- Email campaign creation works.
+- Email templates work.
+- The sending architecture is implemented.
+- The workflow builder works.
+- The workflow execution architecture exists.
+- Lead scoring works.
+- Marketing forms work.
+- Analytics are based on actual stored data.
+- Asset management works.
+- Team management works.
+- Important notifications work.
+- Security practices are implemented.
+- Responsive layouts work.
+- Loading and error states are handled.
+- The project runs locally in VS Code.
+- The production build succeeds.
+- The GitHub repository is ready.
+- Vercel deployment is documented and prepared.
+- Netlify deployment is documented where supported.
+- README documentation is comprehensive.
+- No known critical security issues remain.
+- No known critical functional errors remain.
+
+# 38. FINAL EXPECTATION
+
+I am not looking for an ordinary marketing dashboard.
+
+I want a serious, professionally engineered marketing automation platform that demonstrates exceptional full-stack development ability.
+
+It should feel like a genuine software product that a business could use.
+
+It should have the functionality, structure, visual polish, and engineering discipline expected of a modern SaaS platform.
+
+Make it visually beautiful but never cluttered.
+
+Make it powerful but never unnecessarily complicated.
+
+Make it feature-rich but lightweight.
+
+Make it extensible but not overengineered.
+
+Make it secure by design.
+
+Make the code clean and understandable.
+
+Make it easy to operate locally.
+
+Make it easy to publish on GitHub.
+
+Make it straightforward to deploy.
+
+Make every important button, action, form, and feature genuinely functional.
+
+Do not sacrifice quality for speed.
+
+Do not sacrifice security for convenience.
+
+Do not sacrifice performance for unnecessary features.
+
+Do not sacrifice functionality for attractive screenshots.
+
+Use your own professional judgment to improve the product beyond these instructions wherever doing so produces a genuinely better result.
+
+Your goal is to deliver the most complete, polished, reliable, and professionally engineered version of this marketing automation platform that the available development environment can support.
+
+**START BY INSPECTING THE AVAILABLE DEVELOPMENT ENVIRONMENT AND ESTABLISHING THE IMPLEMENTATION PLAN. THEN BUILD THE ACTUAL COMPLETE APPLICATION. DO NOT STOP AFTER PRODUCING A PLAN OR A DASHBOARD MOCKUP.**
+
+At the beginning, identify any genuinely necessary external API credentials and ask me for the provider choices or credentials only when required. Continue implementing everything that does not depend on them.
+
+Take the time necessary. Think deeply. Engineer carefully. Test thoroughly. Review your own work. Fix discovered issues.
+
+The final result must be a real, working, deployable software product.

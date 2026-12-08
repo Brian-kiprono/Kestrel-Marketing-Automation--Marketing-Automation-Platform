@@ -1,0 +1,6 @@
+{
+  "name": "Kestrel Marketing Automation",
+  "description": "Multi-tenant B2B marketing automation platform with CRM, dynamic segmentation, email campaigns, visual workflow execution engine, deterministic lead scoring, and event-backed analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
